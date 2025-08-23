@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Create a texture for a die face
-    function createFaceTexture(number, style) {
+    function createFaceTexture(number, style, sides) {
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d');
         canvas.width = 64;
@@ -68,7 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (style === 'dots' && number <= 6) {
             drawDots(context, number);
         } else {
-            context.font = 'bold 40px Arial';
+            let fontSize = 40;
+            if (sides >= 8) fontSize = 35;
+            if (sides >= 12) fontSize = 30;
+            if (sides >= 20) fontSize = 25;
+            if (number >= 10) fontSize *= 0.8;
+
+            context.font = `bold ${Math.floor(fontSize)}px Arial`;
             context.textAlign = 'center';
             context.textBaseline = 'middle';
             context.fillText(number, 32, 32);
@@ -122,11 +128,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sides === 6) {
             materials = [];
             for (let i = 1; i <= 6; i++) {
-                materials.push(new THREE.MeshStandardMaterial({ map: createFaceTexture(i, faceStyle) }));
+                materials.push(new THREE.MeshStandardMaterial({ map: createFaceTexture(i, faceStyle, sides) }));
             }
         } else {
             // For non-6-sided dice, show the rolled number on all faces
-            const material = new THREE.MeshStandardMaterial({ map: createFaceTexture(roll, 'numbers') });
+            const material = new THREE.MeshStandardMaterial({ map: createFaceTexture(roll, 'numbers', sides) });
             materials = material;
         }
 
