@@ -98,9 +98,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Create a 3D die
     function createDie(sides, roll, faceStyle) {
-        const geometry = new THREE.BoxGeometry(1, 1, 1);
-        let materials;
+        let geometry;
+        switch (sides) {
+            case 4:
+                geometry = new THREE.TetrahedronGeometry(0.8);
+                break;
+            case 8:
+                geometry = new THREE.OctahedronGeometry(0.8);
+                break;
+            case 12:
+                geometry = new THREE.DodecahedronGeometry(0.8);
+                break;
+            case 20:
+                geometry = new THREE.IcosahedronGeometry(0.8);
+                break;
+            case 6:
+            default:
+                geometry = new THREE.BoxGeometry(1, 1, 1);
+                break;
+        }
 
+        let materials;
         if (sides === 6) {
             materials = [];
             for (let i = 1; i <= 6; i++) {
@@ -109,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             // For non-6-sided dice, show the rolled number on all faces
             const material = new THREE.MeshStandardMaterial({ map: createFaceTexture(roll, 'numbers') });
-            materials = Array(6).fill(material);
+            materials = material;
         }
 
         const die = new THREE.Mesh(geometry, materials);
@@ -134,6 +152,20 @@ document.addEventListener('DOMContentLoaded', () => {
             container.appendChild(input);
             diceSidesContainer.appendChild(container);
         }
+    }
+
+    function getRotationForRoll(roll) {
+        const halfPi = Math.PI / 2;
+        // Face order: 1:+X, 2:-X, 3:+Y, 4:-Y, 5:+Z, 6:-Z
+        const rotations = {
+            1: { x: 0, y: 0, z: halfPi },    // +X to +Y
+            2: { x: 0, y: 0, z: -halfPi },   // -X to +Y
+            3: { x: 0, y: 0, z: 0 },         // +Y to +Y
+            4: { x: Math.PI, y: 0, z: 0 },   // -Y to +Y
+            5: { x: -halfPi, y: 0, z: 0 },   // +Z to +Y
+            6: { x: halfPi, y: 0, z: 0 }     // -Z to +Y
+        };
+        return rotations[roll] || { x: 0, y: 0, z: 0 };
     }
 
     function rollDice() {
@@ -162,10 +194,14 @@ document.addEventListener('DOMContentLoaded', () => {
             // Stop rolling after a delay and set final orientation
             setTimeout(() => {
                 die.isRolling = false;
-                // This is a simplified representation of the roll result.
-                // A proper implementation would map the roll value to a specific rotation.
-                // For now, we just stop it at a random rotation.
-                die.rotation.set(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, Math.random() * Math.PI * 2);
+                if (sides === 6) {
+                    const targetRotation = getRotationForRoll(roll);
+                    die.rotation.set(targetRotation.x, targetRotation.y, targetRotation.z);
+                } else {
+                    // A proper implementation would map the roll value to a specific rotation.
+                    // For now, we just stop it at a random rotation for non-6-sided dice.
+                    die.rotation.set(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, Math.random() * Math.PI * 2);
+                }
             }, 1000 + Math.random() * 500);
         });
 
